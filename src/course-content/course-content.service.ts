@@ -1,14 +1,15 @@
 import { BadRequestException, Injectable } from '@nestjs/common';
+import { randomUUID } from 'crypto';
 import { InjectRepository } from '@nestjs/typeorm';
 import { EventEmitter2, OnEvent } from '@nestjs/event-emitter';
 import { Repository, DataSource } from 'typeorm';
 import { Course } from '../courses/entities/course.entity';
 import { CourseNotFoundException } from '../common/exceptions/course-not-found.exception';
 import { ContentNotFoundException } from '../common/exceptions/content-not-found.exception';
+import { EmbeddingGenerationFailedException } from '../common/exceptions/embedding-generation-failed.exception';
 import { ContentSourceType } from '../common/types/content.types';
 import { UserRole } from '../common/types/user.types';
 import type { AuthenticatedUser } from '../common/types/auth.types';
-import { EmbeddingGenerationFailedException } from '../common/exceptions/embedding-generation-failed.exception';
 import { IngestionService } from '../ingestion/ingestion.service';
 import { AppLogger } from '../logger/logger.service';
 import { CONTENT_ADDED_EVENT } from './course-content.constants';
@@ -39,6 +40,7 @@ interface CreatedCourseContentResult {
   sourceUrl: string | null;
   totalChunks: number;
   contentIds: string[];
+  embeddingQueued: boolean;
 }
 
 @Injectable()
@@ -65,6 +67,7 @@ export class CourseContentService {
 
     const sanitizedBody = this.sanitizeBody(body);
     const chunks = chunkText(sanitizedBody, DEFAULT_CHUNK_WORDS);
+    const contentGroupId = randomUUID();
 
     if (chunks.length === 0) {
       throw new BadRequestException({
@@ -81,6 +84,7 @@ export class CourseContentService {
           title,
           body: chunk,
           embedding: null,
+          contentGroupId,
           sourceType,
           sourceUrl,
           chunkIndex: index,
@@ -93,6 +97,8 @@ export class CourseContentService {
 
     const contentIds = savedContents.map((content) => content.id);
 
+    let embeddingQueued = false;
+
     if (course.isPublished) {
       try {
         await this.eventEmitter.emitAsync(CONTENT_ADDED_EVENT, {
@@ -101,6 +107,7 @@ export class CourseContentService {
           contentTitle: title,
           contentIds,
         } satisfies ContentAddedEvent);
+        embeddingQueued = true;
       } catch (error) {
         this.logger.error(
           'Failed to emit content added event',
@@ -109,9 +116,6 @@ export class CourseContentService {
           {
             courseId: course.id,
           },
-        );
-        throw new EmbeddingGenerationFailedException(
-          'Failed to queue embeddings for new content',
         );
       }
     }
@@ -123,6 +127,7 @@ export class CourseContentService {
       sourceUrl,
       totalChunks: chunks.length,
       contentIds,
+      embeddingQueued,
     };
   }
 

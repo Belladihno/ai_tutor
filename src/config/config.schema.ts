@@ -36,4 +36,8 @@ export const configValidationSchema = Joi.object({
     .trim()
     .uri({ scheme: [/https?/] })
     .required(),
+  APP_EXPOSE_RESET_TOKENS: Joi.boolean()
+    .truthy('true')
+    .falsy('false')
+    .default(false),
 });

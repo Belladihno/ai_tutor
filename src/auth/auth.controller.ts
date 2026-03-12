@@ -7,6 +7,7 @@ import {
   Post,
 } from '@nestjs/common';
 import type { AuthenticatedUser } from '../common/types/auth.types';
+import { requireAuthenticatedUserId } from '../common/utils/auth.utils';
 import { CurrentUser } from './decorators/current-user.decorator';
 import { Public } from './decorators/public.decorator';
 import { AuthService } from './auth.service';
@@ -67,8 +68,9 @@ export class AuthController {
   @HttpCode(HttpStatus.OK)
   @Post('logout')
   async logout(
-    @CurrentUser('sub') userId: string,
+    @CurrentUser() currentUser: AuthenticatedUser,
   ): Promise<SuccessResponse<Record<string, never>>> {
+    const userId = requireAuthenticatedUserId(currentUser);
     await this.authService.logout(userId);
 
     return success({}, 'Logged out successfully');
@@ -104,7 +106,8 @@ export class AuthController {
   async me(
     @CurrentUser() user: AuthenticatedUser,
   ): Promise<SuccessResponse<unknown>> {
-    const currentUser = await this.authService.getCurrentUser(String(user.sub));
+    const userId = requireAuthenticatedUserId(user);
+    const currentUser = await this.authService.getCurrentUser(userId);
 
     return success(currentUser, 'Current user fetched successfully');
   }

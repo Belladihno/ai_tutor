@@ -6,10 +6,14 @@ import {
   getStartOfNextUtcDay,
 } from './cache.utils';
 import { RedisService } from './redis.service';
+import { AppLogger } from '../logger/logger.service';
 
 @Injectable()
 export class CacheService {
-  constructor(private readonly redisService: RedisService) {}
+  constructor(
+    private readonly redisService: RedisService,
+    private readonly logger: AppLogger,
+  ) {}
 
   async get<T>(key: string): Promise<T | null> {
     const value = await this.redisService.getClient().get(key);
@@ -17,7 +21,16 @@ export class CacheService {
       return null;
     }
 
-    return JSON.parse(value) as T;
+    try {
+      return JSON.parse(value) as T;
+    } catch (error) {
+      this.logger.warn('Failed to parse cached value', CacheService.name, {
+        key,
+        error: error instanceof Error ? error.message : undefined,
+      });
+      await this.del(key);
+      return null;
+    }
   }
 
   async set(key: string, value: unknown, ttlSeconds?: number): Promise<void> {

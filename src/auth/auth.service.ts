@@ -197,7 +197,7 @@ export class AuthService {
       expiresInMinutes: PASSWORD_RESET_TOKEN_TTL_MINUTES,
     });
 
-    if (appConfig.nodeEnv === 'production') {
+    if (appConfig.nodeEnv === 'production' || !appConfig.exposeResetTokens) {
       return {};
     }
 

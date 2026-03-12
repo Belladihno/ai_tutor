@@ -17,6 +17,7 @@ import { Course } from '../../courses/entities/course.entity';
 @Entity({ name: 'course_content' })
 @Index('IDX_course_content_course_id', ['courseId'])
 @Index('IDX_course_content_chunk_index', ['chunkIndex'])
+@Index('IDX_course_content_group_id', ['contentGroupId'])
 export class CourseContent {
   @PrimaryColumn('uuid')
   id: string;
@@ -27,6 +28,9 @@ export class CourseContent {
   @ManyToOne(() => Course, { nullable: false, onDelete: 'CASCADE' })
   @JoinColumn({ name: 'course_id' })
   course: Course;
+
+  @Column({ name: 'content_group_id', type: 'uuid', nullable: true })
+  contentGroupId: string | null;
 
   @Column({ type: 'varchar', length: 255 })
   title: string;

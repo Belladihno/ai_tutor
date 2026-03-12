@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { DataSource, Repository } from 'typeorm';
+import { DataSource, IsNull, Repository } from 'typeorm';
 import { Course } from '../courses/entities/course.entity';
 import { CourseContent } from '../course-content/entities/course-content.entity';
 import { CourseNotFoundException } from '../common/exceptions/course-not-found.exception';
@@ -156,6 +156,7 @@ export class EnrollmentsService implements EnrollmentAccessService {
       where: {
         userId,
         courseId,
+        deletedAt: IsNull(),
       },
     });
   }

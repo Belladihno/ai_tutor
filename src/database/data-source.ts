@@ -7,6 +7,7 @@ import { buildDataSourceOptions } from './typeorm.config';
 const { error } = configValidationSchema.validate(process.env, {
   abortEarly: false,
   allowUnknown: true,
+  stripUnknown: true,
 });
 
 if (error) {

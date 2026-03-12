@@ -7,6 +7,7 @@ export interface EnvironmentVariables {
     port: number;
     nodeEnv: NodeEnv;
     url: string;
+    exposeResetTokens: boolean;
   };
   database: {
     host: string;

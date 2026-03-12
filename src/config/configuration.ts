@@ -6,11 +6,20 @@ const parseNumber = (value: string | undefined, fallback: number): number => {
   return Number.isNaN(parsedValue) ? fallback : parsedValue;
 };
 
+const parseBoolean = (value: string | undefined, fallback = false): boolean => {
+  if (value === undefined) {
+    return fallback;
+  }
+
+  return ['true', '1', 'yes', 'y'].includes(value.toLowerCase());
+};
+
 export default (): EnvironmentVariables => ({
   app: {
     port: parseNumber(process.env.PORT, 3000),
     nodeEnv: (process.env.NODE_ENV ?? 'development') as NodeEnv,
     url: process.env.APP_URL!,
+    exposeResetTokens: parseBoolean(process.env.APP_EXPOSE_RESET_TOKENS, false),
   },
   database: {
     host: process.env.DB_HOST!,

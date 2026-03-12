@@ -32,6 +32,7 @@ import { ChatModule } from './chat/chat.module';
       validationOptions: {
         abortEarly: false,
         allowUnknown: true,
+        stripUnknown: true,
       },
     }),
     EventEmitterModule.forRoot(),

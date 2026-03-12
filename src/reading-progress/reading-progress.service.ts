@@ -188,6 +188,16 @@ export class ReadingProgressService {
     baseContent: CourseContent,
     pageIndex: number,
   ): Promise<CourseContent | null> {
+    if (baseContent.contentGroupId) {
+      return this.contentRepository.findOne({
+        where: {
+          courseId,
+          contentGroupId: baseContent.contentGroupId,
+          chunkIndex: pageIndex,
+        },
+      });
+    }
+
     const sourceUrlFilter = baseContent.sourceUrl ?? null;
 
     return this.contentRepository.findOne({
