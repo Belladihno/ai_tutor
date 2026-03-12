@@ -10,10 +10,16 @@ import { CommonModule } from './common/common.module';
 import { configValidationSchema } from './config/config.schema';
 import configuration from './config/configuration';
 import { CoursesModule } from './courses/courses.module';
+import { CourseContentModule } from './course-content/course-content.module';
 import { DatabaseModule } from './database/database.module';
 import { EmailModule } from './email/email.module';
+import { EmbeddingsModule } from './embeddings/embeddings.module';
+import { EnrollmentsModule } from './enrollments/enrollments.module';
+import { IngestionModule } from './ingestion/ingestion.module';
 import { JobsModule } from './jobs/jobs.module';
 import { LoggerModule } from './logger/logger.module';
+import { AiModule } from './ai/ai.module';
+import { ChatModule } from './chat/chat.module';
 
 @Module({
   imports: [
@@ -34,6 +40,12 @@ import { LoggerModule } from './logger/logger.module';
     AuthModule,
     EmailModule,
     CoursesModule,
+    CourseContentModule,
+    EmbeddingsModule,
+    EnrollmentsModule,
+    IngestionModule,
+    AiModule,
+    ChatModule,
     CacheModule,
     CommonModule,
     JobsModule,

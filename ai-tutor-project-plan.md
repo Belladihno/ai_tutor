@@ -780,6 +780,8 @@ Authentication proves who you are. Authorization proves what you are allowed to 
 
 **Ownership Guard** — users can only access their own data. A user fetching `/chat/sessions/:id` gets a `403` if that session belongs to someone else. This is enforced in the service layer, not just the controller.
 
+**Authenticated user ID handling** — always resolve the user id via `requireAuthenticatedUserId` (never `String(user.sub ?? user.id ?? '')`). This fails fast with `401` if the token payload is missing an id and avoids silent/unsafe fallbacks.
+
 **Enrollment Guard** — reading course content or starting a chat session requires an active enrollment record. Checked before every relevant operation.
 
 **Plan Guard** — free users hitting the AI chat endpoint get their daily count checked before the request proceeds. At 5 questions the request is blocked with a `429 Too Many Requests`.

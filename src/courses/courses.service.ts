@@ -5,6 +5,8 @@ import { Repository } from 'typeorm';
 import { CourseNotFoundException } from '../common/exceptions/course-not-found.exception';
 import { AuthenticatedUser } from '../common/types/auth.types';
 import { UserRole } from '../common/types/user.types';
+import { requireAuthenticatedUserId } from '../common/utils/auth.utils';
+import { Enrollment } from '../enrollments/entities/enrollment.entity';
 import { Course } from './entities/course.entity';
 import { CreateCourseDto } from './dto/create-course.dto';
 import { PublishCourseDto } from './dto/publish-course.dto';
@@ -30,6 +32,8 @@ export class CoursesService {
   constructor(
     @InjectRepository(Course)
     private readonly courseRepository: Repository<Course>,
+    @InjectRepository(Enrollment)
+    private readonly enrollmentRepository: Repository<Enrollment>,
     private readonly eventEmitter: EventEmitter2,
   ) {}
 
@@ -43,7 +47,7 @@ export class CoursesService {
       category: createCourseDto.category,
       level: createCourseDto.level,
       coverImageUrl: createCourseDto.coverImageUrl?.trim() ?? null,
-      createdById: String(currentUser.sub ?? currentUser.id),
+      createdById: requireAuthenticatedUserId(currentUser),
     });
 
     return this.courseRepository.save(course);
@@ -71,28 +75,24 @@ export class CoursesService {
       });
     }
 
-    const enrolledCourseIds = (currentUser.enrolledCourseIds ?? []).map(String);
+    if (query.enrolled !== undefined) {
+      const userId = requireAuthenticatedUserId(currentUser);
+      const enrollmentSubquery = this.enrollmentRepository
+        .createQueryBuilder('enrollment')
+        .select('enrollment.courseId')
+        .where('enrollment.userId = :userId', { userId });
 
-    if (query.enrolled === true) {
-      if (enrolledCourseIds.length === 0) {
-        return {
-          items: [],
-          total: 0,
-          page: query.page,
-          limit: query.limit,
-          totalPages: 0,
-        };
+      if (query.enrolled) {
+        queryBuilder.andWhere(
+          `course.id IN (${enrollmentSubquery.getQuery()})`,
+          enrollmentSubquery.getParameters(),
+        );
+      } else {
+        queryBuilder.andWhere(
+          `course.id NOT IN (${enrollmentSubquery.getQuery()})`,
+          enrollmentSubquery.getParameters(),
+        );
       }
-
-      queryBuilder.andWhere('course.id IN (:...enrolledCourseIds)', {
-        enrolledCourseIds,
-      });
-    }
-
-    if (query.enrolled === false && enrolledCourseIds.length > 0) {
-      queryBuilder.andWhere('course.id NOT IN (:...enrolledCourseIds)', {
-        enrolledCourseIds,
-      });
     }
 
     const shouldPersonalize =
