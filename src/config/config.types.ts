@@ -1,3 +1,5 @@
+import type { StringValue } from 'ms';
+
 export type NodeEnv = 'development' | 'production' | 'test';
 
 export interface EnvironmentVariables {
@@ -15,9 +17,9 @@ export interface EnvironmentVariables {
   };
   jwt: {
     accessSecret: string;
-    accessExpiresIn: string;
+    accessExpiresIn: StringValue;
     refreshSecret: string;
-    refreshExpiresIn: string;
+    refreshExpiresIn: StringValue;
   };
   redis: {
     host: string;

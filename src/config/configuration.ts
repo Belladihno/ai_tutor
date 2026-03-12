@@ -1,3 +1,4 @@
+import type { StringValue } from 'ms';
 import { EnvironmentVariables, NodeEnv } from './config.types';
 
 const parseNumber = (value: string | undefined, fallback: number): number => {
@@ -20,9 +21,9 @@ export default (): EnvironmentVariables => ({
   },
   jwt: {
     accessSecret: process.env.JWT_ACCESS_SECRET!,
-    accessExpiresIn: process.env.JWT_ACCESS_EXPIRES_IN!,
+    accessExpiresIn: process.env.JWT_ACCESS_EXPIRES_IN! as StringValue,
     refreshSecret: process.env.JWT_REFRESH_SECRET!,
-    refreshExpiresIn: process.env.JWT_REFRESH_EXPIRES_IN!,
+    refreshExpiresIn: process.env.JWT_REFRESH_EXPIRES_IN! as StringValue,
   },
   redis: {
     host: process.env.REDIS_HOST!,

@@ -8,7 +8,8 @@ import {
 import { Reflector } from '@nestjs/core';
 import { CacheService } from '../../cache/cache.service';
 import { DailyLimitExceededException } from '../exceptions/daily-limit-exceeded.exception';
-import { AuthenticatedRequest, UserPlan } from '../types/auth.types';
+import { AuthenticatedRequest } from '../types/auth.types';
+import { UserPlan } from '../types/user.types';
 import {
   getAuthenticatedUserId,
   getUserPlan,

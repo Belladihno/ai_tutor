@@ -7,8 +7,9 @@ import {
   UnauthorizedException,
 } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
+import { UserRole } from '../types/user.types';
 import { getUserRole } from './guard.utils';
-import { AuthenticatedRequest, UserRole } from '../types/auth.types';
+import { AuthenticatedRequest } from '../types/auth.types';
 
 export const ROLES_KEY = Symbol('roles');
 export const Roles = (...roles: UserRole[]) => SetMetadata(ROLES_KEY, roles);

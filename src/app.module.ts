@@ -4,11 +4,14 @@ import { CqrsModule } from '@nestjs/cqrs';
 import { EventEmitterModule } from '@nestjs/event-emitter';
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
+import { AuthModule } from './auth/auth.module';
 import { CacheModule } from './cache/cache.module';
 import { CommonModule } from './common/common.module';
 import { configValidationSchema } from './config/config.schema';
 import configuration from './config/configuration';
+import { CoursesModule } from './courses/courses.module';
 import { DatabaseModule } from './database/database.module';
+import { EmailModule } from './email/email.module';
 import { JobsModule } from './jobs/jobs.module';
 import { LoggerModule } from './logger/logger.module';
 
@@ -28,6 +31,9 @@ import { LoggerModule } from './logger/logger.module';
     EventEmitterModule.forRoot(),
     CqrsModule,
     DatabaseModule,
+    AuthModule,
+    EmailModule,
+    CoursesModule,
     CacheModule,
     CommonModule,
     JobsModule,

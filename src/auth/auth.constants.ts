@@ -1,0 +1,2 @@
+export const PASSWORD_SALT_ROUNDS = 12;
+export const PASSWORD_RESET_TOKEN_TTL_MINUTES = 15;

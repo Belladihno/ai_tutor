@@ -1,4 +1,8 @@
-import { ClassSerializerInterceptor, INestApplication } from '@nestjs/common';
+import {
+  ClassSerializerInterceptor,
+  INestApplication,
+  ValidationPipe,
+} from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { NestFactory, Reflector } from '@nestjs/core';
 import compression from 'compression';
@@ -29,6 +33,13 @@ export function configureApp(
     origin: appConfig.nodeEnv === 'production' ? [appConfig.url] : true,
     credentials: true,
   });
+  app.useGlobalPipes(
+    new ValidationPipe({
+      transform: true,
+      whitelist: true,
+      forbidNonWhitelisted: true,
+    }),
+  );
   app.useGlobalInterceptors(
     new ResponseInterceptor(),
     new ClassSerializerInterceptor(reflector),

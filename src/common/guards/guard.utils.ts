@@ -1,9 +1,5 @@
-import {
-  AuthenticatedRequest,
-  AuthenticatedUser,
-  UserPlan,
-  UserRole,
-} from '../types/auth.types';
+import { AuthenticatedRequest, AuthenticatedUser } from '../types/auth.types';
+import { UserPlan, UserRole } from '../types/user.types';
 
 export type RequestDataSource = 'params' | 'body' | 'query';
 
